@@ -1,37 +1,23 @@
-cat > .github/workflows/secrets.yml << 'EOF'
-name: Secrets Demo
+name: Check Logs and Deploy
 
-on:
+"on":
   push:
+    branches: [ main ]
+  pull_request:
     branches: [ main ]
 
 jobs:
-  secrets-demo:
+  check-and-deploy:
     runs-on: ubuntu-latest
+
     steps:
       - name: Get code
         uses: actions/checkout@v4
 
-      # Use secrets via ${{ secrets.NAME }}
-      - name: Use secret safely
-        run: |
-          echo "Checking if secret exists..."
-          # We NEVER print the secret itself!
-          if [ -z "${{ secrets.MY_APP_PASSWORD }}" ]; then
-            echo "❌ Secret is missing!"
-            exit 1
-          else
-            echo "✅ Secret found! Length is hidden, but it exists."
-          fi
+      - name: List files
+        run: ls -la
 
-      # Pass secret as environment variable
-      - name: Deploy with secret
-        env:
-          APP_PASSWORD: ${{ secrets.MY_APP_PASSWORD }}
-          API_KEY: ${{ secrets.API_KEY }}
+      - name: Run deploy check
         run: |
-          echo "Deploying with password... (password is hidden)"
-          echo "API Key first 3 chars would be hidden by GitHub"
-          # In real life: python3 deploy.py --password "$APP_PASSWORD"
-          echo "✅ Deployed using secrets, no password leaked!"
-EOF
+          chmod +x deploy.sh
+          ./deploy.sh test.log my-app testing
